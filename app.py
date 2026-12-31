@@ -1,4 +1,5 @@
 # app.py
+import math
 import os
 import csv
 import hashlib
@@ -33,6 +34,9 @@ from ragas.metrics import (
 from ragas.llms import LangchainLLMWrapper
 from ragas.embeddings import LangchainEmbeddingsWrapper
 
+import importlib.util
+
+PYPDF_INSTALLED = importlib.util.find_spec("pypdf") is not None
 # ---------------------------------------------------------------- SETUP
 load_dotenv()
 st.set_page_config(
@@ -249,6 +253,11 @@ with st.sidebar:
     )
     st.toggle("Auto faithfulness score", value=True, key="auto_faithfulness")
     st.divider()
+    # Developer Diagnostics
+    if st.checkbox("Developer diagnostics"):
+        st.write("PDF package:", "Installed" if PYPDF_INSTALLED else "Missing")
+
+    st.divider()
     st.markdown("**Models**")
     st.caption("🧠 LLM · `openai/gpt-oss-20b` via Groq")
     st.caption("🔎 Embeddings · `all-MiniLM-L6-v2`")
@@ -271,7 +280,15 @@ with st.sidebar:
 inject_theme(theme_name)
 
 # API KEY
-api_key = api_key_input or os.getenv("GROQ_API_KEY")
+default_api_key = os.getenv("GROQ_API_KEY", "")
+
+if not default_api_key:
+    try:
+        default_api_key = st.secrets.get("GROQ_API_KEY", "")
+    except Exception:
+        default_api_key = ""
+
+api_key = api_key_input.strip() or default_api_key.strip()
 
 #  HERO
 st.markdown(
@@ -844,8 +861,11 @@ with eval_tab:
                     col.metric(label, "N/A")
                 else:
                     value = float(score)
-                    col.metric(label, f"{value * 100:.1f}%")
-                    col.progress(min(max(value, 0.0), 1.0))
+                    if not math.isfinite(value):
+                        col.metric(label, "N/A")
+                    else:
+                        col.metric(label, f"{value * 100:.1f}%")
+                        col.progress(min(max(value, 0.0), 1.0))
             st.caption(
                 "RAGAS scores are evaluation signals, not guaranteed real-world accuracy. "
                 "Context recall, context precision and answer correctness depend on the quality of your reference answer."

@@ -2,6 +2,10 @@
 
 An AI-powered document intelligence platform built using Retrieval-Augmented Generation (RAG). It allows users to upload documents, search their content semantically, and ask questions to receive context-aware answers using Large Language Models.
 
+🚀 Live Demo: https://documind-ai-maib7.streamlit.app/
+
+An AI-powered document intelligence platform built using Retrieval-Augmented Generation (RAG).
+
 ## Project Overview
 
 DocuMind AI transforms traditional document reading into an interactive AI-powered experience. Users can upload multiple document formats and build a searchable knowledge base. The system retrieves relevant information from uploaded documents and generates answers using an LLM.

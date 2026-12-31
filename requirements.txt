@@ -11,7 +11,7 @@ sentence-transformers
 transformers
 torch
 pymupdf
-pydf
+pypdf
 pillow
 pytesseract
 python-docx

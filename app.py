@@ -735,20 +735,18 @@ ANSWER:
             with st.chat_message("assistant", avatar="🧠"):
                 st.markdown(item["answer"])
                 score = item.get("faithfulness")
-                if score is not None:
+
+                if score is not None and math.isfinite(float(score)):
+                    score = float(score)
                     icon = "✅" if score >= 0.8 else "⚠️" if score >= 0.5 else "❌"
+
                     st.markdown(f"**{icon} Faithfulness: {score * 100:.0f}%**")
-                    if score is not None and math.isfinite(float(score)):
-    score = float(score)
+                    st.progress(min(max(score, 0.0), 1.0))
 
-    icon = "✅" if score >= 0.8 else "⚠️" if score >= 0.5 else "❌"
-
-    st.markdown(f"**{icon} Faithfulness: {score * 100:.0f}%**")
-    st.progress(min(max(score, 0.0), 1.0))
-
-else:
-    st.markdown("**⚠️ Faithfulness: N/A**")
-    st.caption("Faithfulness score could not be calculated.")
+                else:
+                    st.markdown("**⚠️ Faithfulness: N/A**")
+                    st.caption("Faithfulness score could not be calculated.")
+                    
                 chips = "".join(
                     f'<span class="src-chip">S{n} · {html_lib.escape(display_page(d)[0])} p.{display_page(d)[1]}</span>'
                     for n, d in enumerate(item["docs"], start=1)
